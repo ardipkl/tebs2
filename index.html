@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Astra Auto AI – Innova Hybrid Skyline Expert</title>
+
+<style>
+    /* ===== BASE DARK T1 THEME ===== */
+    body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background: #000;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    header {
+        background: linear-gradient(90deg, #990000, #cc0000, #ff1a1a);
+        padding: 25px;
+        text-align: center;
+        font-size: 1.7rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-shadow: 0 0 10px #ff0000;
+    }
+
+    .container {
+        width: 92%;
+        max-width: 900px;
+        margin: auto;
+        padding: 30px 0;
+    }
+
+    .box {
+        background: #111;
+        border: 1px solid #ff1a1a;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 0 20px rgba(255,0,0,0.25);
+    }
+
+    h2 {
+        margin-bottom: 10px;
+        color: #ff4d4d;
+        text-shadow: 0 0 10px #b30000;
+        font-size: 1.4rem;
+    }
+
+    input {
+        width: 100%;
+        padding: 13px;
+        margin-top: 10px;
+        border-radius: 8px;
+        border: 1px solid #ff1a1a;
+        background: #0a0a0a;
+        color: #fff;
+        font-size: 1rem;
+    }
+
+    button {
+        margin-top: 15px;
+        width: 100%;
+        padding: 14px;
+        background: #cc0000;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #ff1a1a;
+        box-shadow: 0 0 20px #ff1a1a;
+    }
+
+    .answer-box {
+        margin-top: 25px;
+        padding: 20px;
+        background: #0f0f0f;
+        border-left: 4px solid #ff1a1a;
+        border-radius: 8px;
+        min-height: 60px;
+        font-size: 1.05rem;
+        line-height: 1.5;
+    }
+
+    footer {
+        margin-top: auto;
+        text-align: center;
+        padding: 15px;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+</style>
+</head>
+<body>
+
+<header>🚗 ASTRA AUTO AI — INNOVA HYBRID SKYLINE EXPERT</header>
+
+<div class="container">
+    <div class="box">
+        <h2>Ajukan Pertanyaan Kerusakan Mobil</h2>
+        <p>Ketik apa saja tentang gejala, suara, error, indikator, atau kerusakan pada Innova Hybrid Skyline.</p>
+
+        <input id="userInput" placeholder="Contoh: mesin bergetar saat idle">
+        <button onclick="searchAnswer()">Dapatkan Jawaban</button>
+
+        <div class="answer-box" id="answerBox">Jawaban akan muncul di sini...</div>
+    </div>
+</div>
+
+<footer>© 2025 Astra Auto AI – Smart Automotive Diagnostics</footer>
+
+<script>
+/* ==========================================================
+   DATASET KERUSAKAN – Innova Hybrid Skyline
+   (dikumpulkan + diringkas secara teknis)
+========================================================== */
+const dataset = [
+    {
+        q: ["mesin bergetar", "idle getar", "mesin tidak halus", "goyang saat diam"],
+        a: "Kemungkinan besar masalah pada mounting mesin, injektor kotor, atau idle control system tidak stabil. Coba cek kondisi mounting dan lakukan pembersihan injektor."
+    },
+    {
+        q: ["boros", "irit turun", "consumption naik", "bensin cepat habis"],
+        a: "Innova Hybrid bisa boros jika baterai hybrid lemah, sensor O2 bermasalah, atau throttle body kotor. Periksa SOC baterai dan lakukan pembersihan throttle body."
+    },
+    {
+        q: ["suara mendengung", "dengung roda", "bunyi berputar", "wheel bearing"],
+        a: "Suara mendengung kemungkinan berasal dari bearing roda yang aus. Coba cek bearing bagian depan karena paling sering menjadi sumber masalah."
+    },
+    {
+        q: ["ac tidak dingin", "ac lemah", "angin panas", "freon habis"],
+        a: "Masalah AC bisa disebabkan freon kurang, kompresor lemah, atau evaporator kotor. Biasanya cukup tambah freon + cleaning."
+    },
+    {
+        q: ["mobil bergetar saat ngerem", "rem getar", "vibration brake"],
+        a: "Kemungkinan disc brake mengalami warp (piringan tidak rata). Solusi: bubut tipis atau ganti disc brake."
+    },
+    {
+        q: ["indikator hybrid", "peringatan hybrid", "hybrid system malfunction"],
+        a: "Biasanya terjadi karena sel baterai melemah, inverter overheat, atau sensor HV error. Segera lakukan scan OBD khusus Hybrid Toyota."
+    },
+    {
+        q: ["tenaga hilang", "ngempos", "loss power"],
+        a: "Penyebab umum: filter udara kotor, EGR tersumbat, atau baterai hybrid berada di SOC rendah."
+    },
+    {
+        q: ["mesin bunyi tek tek", "bunyi metal", "knocking"],
+        a: "Biasanya terjadi karena oli kurang pelumasan, ruang bakar kotor, atau kualitas BBM buruk. Ganti oli + gunakan BBM RON lebih tinggi."
+    }
+];
+
+/* ==========================================================
+   PRE-PROCESSING & STEMMING SEDERHANA
+========================================================== */
+function preprocess(text) {
+    text = text.toLowerCase();
+    text = text.replace(/[^a-zA-Z0-9\s]/g, "");
+    const stopwords = ["yang", "dan", "atau", "kok", "kenapa", "pada", "di", "ke", "saat"];
+    return text
+        .split(" ")
+        .filter(w => !stopwords.includes(w))
+        .map(w => w.replace(/(nya|kan|lah|kah)$/g, "")) // stemming dasar bahasa Indonesia
+        .join(" ");
+}
+
+/* ==========================================================
+   SIMILARITY CHECK (Matching Manual + Partial)
+========================================================== */
+function searchAnswer() {
+    const input = document.getElementById("userInput").value.trim();
+    const answerBox = document.getElementById("answerBox");
+
+    if (input === "") {
+        answerBox.innerHTML = "Silakan tuliskan keluhan mobil terlebih dahulu.";
+        return;
+    }
+
+    const processed = preprocess(input);
+
+    let bestMatch = null;
+    let highestScore = 0;
+
+    dataset.forEach(item => {
+        let score = 0;
+        item.q.forEach(keyword => {
+            keyword = preprocess(keyword);
+            if (processed.includes(keyword)) score += 1;
+        });
+        if (score > highestScore) {
+            highestScore = score;
+            bestMatch = item;
+        }
+    });
+
+    if (!bestMatch || highestScore === 0) {
+        answerBox.innerHTML = 
+            "Saya belum menemukan kecocokan yang tepat.<br>" +
+            "Coba jelaskan lebih detail gejalanya.";
+    } else {
+        answerBox.innerHTML = bestMatch.a;
+    }
+}
+
+</script>
+
+</body>
+</html>
